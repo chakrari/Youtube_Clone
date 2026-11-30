@@ -14,7 +14,6 @@ const WatchPage = () => {
 
   const liveChatMessages = useSelector((store) => store.liveChat.messages);
 
-
   useEffect(() => {
     dispatch(closeMenu());
 
@@ -106,15 +105,24 @@ const WatchPage = () => {
         ) : (
           <div className="flex flex-col h-150 border border-gray-200 rounded-xl overflow-hidden">
             <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
-              {liveChatMessages.map((msg) => (
-                <div key={msg.id} className="flex gap-2 text-sm items-start">
-                  <img src={msg.profile} className="w-7 h-7 rounded-full shrink-0" />
-                  <div>
-                    <span className="font-semibold text-gray-500 block">{msg?.name}</span>
-                    <span>{msg?.messageText}</span>
+              {liveChatMessages.length === 0 ? (
+                <div className="flex-1 flex items-center justify-center text-sm text-gray-400">No live chat found for this video</div>
+              ) : (
+                liveChatMessages.map((msg) => (
+                  <div key={msg.id} className="flex gap-2 text-sm items-start">
+                    <img
+                      src={msg.profile}
+                      className="w-7 h-7 rounded-full shrink-0"
+                    />
+                    <div>
+                      <span className="font-semibold text-gray-500 block">
+                        {msg?.name}
+                      </span>
+                      <span>{msg?.messageText}</span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
             <div className="flex items-center gap-2 p-2 border-t border-gray-200">
               <input
@@ -122,7 +130,9 @@ const WatchPage = () => {
                 placeholder="Chat..."
                 className="flex-1 text-sm border border-gray-300 rounded-full px-3 py-1.5 focus:outline-none focus:border-blue-400"
               />
-              <button className="text-sm font-medium text-blue-600 hover:text-blue-800">Send</button>
+              <button className="text-sm font-medium text-blue-600 hover:text-blue-800">
+                Send
+              </button>
             </div>
           </div>
         )}
