@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { closeMenu, restoreMenu } from "../utils/appSlice";
 import CommentsContainer from "./CommentsContainer";
 import useLiveChatMessages from "../hooks/useLiveChatMessage";
+import { addMessage } from "../utils/liveChatSlice";
 
 const WatchPage = () => {
   const [searchParams] = useSearchParams();
@@ -11,6 +12,7 @@ const WatchPage = () => {
 
   const dispatch = useDispatch();
   const [activeTab, setActiveTab] = useState("Recommendations");
+  const [userMessage, setUserMessage] = useState("");
 
   const liveChatMessages = useSelector((store) => store.liveChat.messages);
 
@@ -23,6 +25,26 @@ const WatchPage = () => {
   }, []);
 
   useLiveChatMessages(activeTab === "Live Chat");
+
+  const handleSend = () => {
+    if (!userMessage.trim()) return;
+    dispatch(
+      addMessage({
+        id: `user-${Date.now()}`,
+        authorDetails: {
+          displayName: "Current User",
+          profileImageUrl: "https://via.placeholder.com/100",
+        },
+        snippet: {
+          textMessageDetails: {
+            messageText: userMessage,
+          },
+        },
+      }),
+    );
+    setUserMessage("");
+  };
+
 
   return (
     <div className="flex gap-4 px-4 py-3 bg-white min-h-screen">
@@ -106,13 +128,20 @@ const WatchPage = () => {
           <div className="flex flex-col h-150 border border-gray-200 rounded-xl overflow-hidden">
             <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
               {liveChatMessages.length === 0 ? (
-                <div className="flex-1 flex items-center justify-center text-sm text-gray-400">No live chat found for this video</div>
+                <div className="flex-1 flex items-center justify-center text-sm text-gray-400">
+                  No live chat found for this video
+                </div>
               ) : (
                 liveChatMessages.map((msg) => (
                   <div key={msg.id} className="flex gap-2 text-sm items-start">
-                    <img src={msg.profile} className="w-7 h-7 rounded-full shrink-0" />
+                    <img
+                      src={msg.profile}
+                      className="w-7 h-7 rounded-full shrink-0"
+                    />
                     <div>
-                      <span className="font-semibold text-gray-500 block">{msg?.name}</span>
+                      <span className="font-semibold text-gray-500 block">
+                        {msg?.name}
+                      </span>
                       <span>{msg?.messageText}</span>
                     </div>
                   </div>
@@ -122,10 +151,16 @@ const WatchPage = () => {
             <div className="flex items-center gap-2 p-2 border-t border-gray-200">
               <input
                 type="text"
+                value={userMessage}
+                onChange={(e) => setUserMessage(e.target.value)}
                 placeholder="Chat..."
+                onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                 className="flex-1 text-sm border border-gray-300 rounded-full px-3 py-1.5 focus:outline-none focus:border-blue-400"
               />
-              <button className="text-sm font-medium text-blue-600 hover:text-blue-800">
+              <button
+                className="text-sm font-medium text-blue-600 hover:text-blue-800 cursor-pointer"
+                onClick={handleSend}
+              >
                 Send
               </button>
             </div>
