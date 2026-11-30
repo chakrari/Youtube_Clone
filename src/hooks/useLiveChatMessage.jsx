@@ -16,6 +16,8 @@ const useLiveChatMessages = (isActive) => {
     if (!isActive) return;
 
     let activeLiveChatId = null;
+    let nextPageToken = null;
+    let interval = null;
 
     const fetchMessages = async () => {
       try {
@@ -23,17 +25,19 @@ const useLiveChatMessages = (isActive) => {
           const videoRes = await axios.get(
             `${LIVE_CHAT_ID_API}${LIVE_CHAT_ID}&key=${YOUTUBE_GLOBAL_KEY}`,
           );
-          activeLiveChatId = videoRes?.data?.items?.[0]?.liveStreamingDetails?.activeLiveChatId;
+          activeLiveChatId =
+            videoRes?.data?.items?.[0]?.liveStreamingDetails?.activeLiveChatId;
           if (!activeLiveChatId) {
             console.warn("No active live chat found for this video");
+            clearInterval(interval);
             return;
           }
         }
 
-        const chatRes = await axios.get(
-          `${LIVE_CHAT_MESSAGE_API_KEY}${activeLiveChatId}&part=snippet,authorDetails&key=${YOUTUBE_GLOBAL_KEY}`,
-        );
-        // console.log(chatRes?.data?.items)
+        const url = `${LIVE_CHAT_MESSAGE_API_KEY}${activeLiveChatId}&part=snippet,authorDetails&key=${YOUTUBE_GLOBAL_KEY}${nextPageToken ? `&pageToken=${nextPageToken}` : ""}`;
+        const chatRes = await axios.get(url);
+        nextPageToken = chatRes?.data?.nextPageToken;
+        // console.log(nextPageToken)
         chatRes?.data?.items?.forEach((item) => dispatch(addMessage(item)));
       } catch (error) {
         console.error("error fetching live chat messages : ", error);
@@ -41,9 +45,9 @@ const useLiveChatMessages = (isActive) => {
     };
 
     fetchMessages();
-    const interval = setInterval(fetchMessages, 5000); // poll every 5s
+    interval = setInterval(fetchMessages, 5000);
 
-    return () => clearInterval(interval); // cleanup on tab switch or unmount
+    return () => clearInterval(interval);
   }, [isActive]);
 };
 

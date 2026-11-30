@@ -2,7 +2,7 @@ export const YOUTUBE_API_KEY = import.meta.env.VITE_YOUTUBE_KEY
 
 export const YOUTUBE_SEARCH_API_KEY = import.meta.env.VITE_YOUTUBE_SEARCH_API
 
-export const LIVE_CHAT_ID =  "YpAlMvYcJeA"
+export const LIVE_CHAT_ID =  "fEXEwLH5dXs"
 
 export const LIVE_CHAT_OFFSET = 50
 

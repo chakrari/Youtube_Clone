@@ -12,6 +12,7 @@ const liveChatSlice = createSlice({
       const messageText = action.payload?.snippet?.textMessageDetails?.messageText;
       const messageId = action.payload?.id;
       if (!messageText) return;
+      if (state.messages.some((m) => m.id === messageId)) return;
       state.messages.push({ name: displayName, messageText, profile: profileImageUrl, id: messageId });
       if (state.messages.length > LIVE_CHAT_OFFSET) state.messages.splice(0, 1);
     },

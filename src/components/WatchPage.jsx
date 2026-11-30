@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { closeMenu, restoreMenu } from "../utils/appSlice";
@@ -110,14 +110,9 @@ const WatchPage = () => {
               ) : (
                 liveChatMessages.map((msg) => (
                   <div key={msg.id} className="flex gap-2 text-sm items-start">
-                    <img
-                      src={msg.profile}
-                      className="w-7 h-7 rounded-full shrink-0"
-                    />
+                    <img src={msg.profile} className="w-7 h-7 rounded-full shrink-0" />
                     <div>
-                      <span className="font-semibold text-gray-500 block">
-                        {msg?.name}
-                      </span>
+                      <span className="font-semibold text-gray-500 block">{msg?.name}</span>
                       <span>{msg?.messageText}</span>
                     </div>
                   </div>
